@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos de Control - Diámetro de Piezas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        
+        .app-description {
+            background-color: #e8f4fc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .data-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .charts-section {
+            flex: 2;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: #3498db;
+        }
+        
+        .data-input {
+            margin-bottom: 25px;
+        }
+        
+        .day-data {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .day-title {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .remove-day {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .remove-day:hover {
+            background-color: #c0392b;
+        }
+        
+        .measurements {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .measure-input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .measure-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .stats {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 40px;
+        }
+        
+        .control-limits {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .limits-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .limits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .limit-item {
+            background-color: white;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .limit-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .limit-value {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #2c3e50;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .limits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Gráficos de Control</h1>
+            <p class="subtitle">Monitoreo del diámetro de piezas fabricadas</p>
+        </header>
+        
+        <div class="app-description">
+            <p>Esta aplicación permite analizar el diámetro de piezas fabricadas mediante gráficos de control X-R. Ingresa los datos de las muestras tomadas cada día y la aplicación calculará automáticamente los límites de control y mostrará los gráficos correspondientes.</p>
+        </div>
+        
+        <div class="content">
+            <section class="data-section">
+                <h2><i class="fas fa-edit"></i> Datos de Entrada</h2>
+                
+                <div class="buttons">
+                    <button id="addDay" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Día
+                    </button>
+                    <button id="calculate" class="btn btn-success">
+                        <i class="fas fa-calculator"></i> Calcular
+                    </button>
+                    <button id="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Restablecer
+                    </button>
+                </div>
+                
+                <div id="dataInputs">
+                    <!-- Los días se generan dinámicamente aquí -->
+                </div>
+                
+                <div class="stats">
+                    <h3><i class="fas fa-chart-bar"></i> Estadísticas</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Número de días:</span>
+                        <span id="dayCount" class="stat-value">4</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Muestras por día:</span>
+                        <span id="sampleCount" class="stat-value">5</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total de muestras:</span>
+                        <span id="totalSamples" class="stat-value">20</span>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="charts-section">
+                <h2><i class="fas fa-chart-area"></i> Gráficos de Control</h2>
+                
+                <div class="chart-container">
+                    <canvas id="xChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="rChart"></canvas>
+                </div>
+                
+                <div class="control-limits">
+                    <div class="limits-title"><i class="fas fa-ruler"></i> Límites de Control</div>
+                    <div class="limits-grid">
+                        <div class="limit-item">
+                            <div class="limit-label">Límite Superior (X)</div>
+                            <div id="lscX" class="limit-value">10.27</div>
+                        </div>
+                        <div class="limit-item">
+                            <div class="limit-label">Línea Central (X)</div>
+                            <div id="clX" class="limit-value">10.04</div>
+                        </div>
+                        <div class="limit-item">
+                            <div class="limit-label">Límite Inferior (X)</div>
+                            <div id="licX" class="limit-value">9.81</div>
+                        </div>
+                        <div class="limit-item">
+                            <div class="limit-label">Límite Superior (R)</div>
+                            <div id="lscR" class="limit-value">0.58</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>MVP para ejercicios de gráficos de control - Control estadístico de calidad</p>
+            <p>© 2023 - Ingeniería de Calidad</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos iniciales del ejemplo
+        const initialData = [
+            [10.1, 10.0, 10.2, 9.9, 10.1], // Día 1
+            [10.2, 10.1, 9.8, 10.0, 10.1], // Día 2
+            [10.0, 9.9, 10.1, 10.2, 10.0], // Día 3
+            [9.8, 10.1, 10.0, 10.2, 9.9]   // Día 4
+        ];
+
+        // Variables globales
+        let data = JSON.parse(JSON.stringify(initialData)); // Copia profunda
+        let xChartInstance = null;
+        let rChartInstance = null;
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            renderDataInputs();
+            calculateStatistics();
+            renderCharts();
+            
+            // Configurar eventos
+            document.getElementById('addDay').addEventListener('click', addDay);
+            document.getElementById('calculate').addEventListener('click', calculateAndUpdate);
+            document.getElementById('reset').addEventListener('click', resetData);
+        });
+
+        // Renderizar los inputs de datos
+        function renderDataInputs() {
+            const container = document.getElementById('dataInputs');
+            container.innerHTML = '';
+            
+            data.forEach((dayData, dayIndex) => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day-data';
+                
+                dayElement.innerHTML = `
+                    <div class="day-header">
+                        <div class="day-title">Día ${dayIndex + 1}</div>
+                        ${dayIndex >= 4 ? '<button class="remove-day" data-day="' + dayIndex + '"><i class="fas fa-times"></i></button>' : ''}
+                    </div>
+                    <div class="measurements">
+                        ${dayData.map((value, index) => `
+                            <input type="number" step="0.01" class="measure-input" 
+                                   data-day="${dayIndex}" data-index="${index}" 
+                                   value="${value}">
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(dayElement);
+            });
+            
+            // Agregar eventos a los inputs
+            document.querySelectorAll('.measure-input').forEach(input => {
+                input.addEventListener('change', handleMeasurementChange);
+            });
+            
+            // Agregar eventos a los botones de eliminar
+            document.querySelectorAll('.remove-day').forEach(button => {
+                button.addEventListener('click', removeDay);
+            });
+            
+            updateSampleCount();
+        }
+
+        // Manejar cambios en las mediciones
+        function handleMeasurementChange(e) {
+            const dayIndex = parseInt(e.target.dataset.day);
+            const measureIndex = parseInt(e.target.dataset.index);
+            const value = parseFloat(e.target.value) || 0;
+            
+            data[dayIndex][measureIndex] = value;
+        }
+
+        // Agregar un nuevo día
+        function addDay() {
+            // Agregar un nuevo día con 5 mediciones iniciales en 0
+            data.push([0, 0, 0, 0, 0]);
+            renderDataInputs();
+            calculateStatistics();
+        }
+
+        // Eliminar un día
+        function removeDay(e) {
+            const dayIndex = parseInt(e.target.closest('.remove-day').dataset.day);
+            
+            // Solo permitir eliminar días adicionales (mantener al menos 4)
+            if (data.length > 4) {
+                data.splice(dayIndex, 1);
+                renderDataInputs();
+                calculateStatistics();
+                calculateAndUpdate();
+            }
+        }
+
+        // Calcular y actualizar gráficos y estadísticas
+        function calculateAndUpdate() {
+            calculateStatistics();
+            renderCharts();
+        }
+
+        // Calcular estadísticas
+        function calculateStatistics() {
+            const dayCount = data.length;
+            const sampleCount = data[0] ? data[0].length : 0;
+            const totalSamples = dayCount * sampleCount;
+            
+            document.getElementById('dayCount').textContent = dayCount;
+            document.getElementById('sampleCount').textContent = sampleCount;
+            document.getElementById('totalSamples').textContent = totalSamples;
+            
+            // Calcular promedios por día y rangos
+            const averages = data.map(day => {
+                const sum = day.reduce((a, b) => a + b, 0);
+                return sum / day.length;
+            });
+            
+            const ranges = data.map(day => {
+                const max = Math.max(...day);
+                const min = Math.min(...day);
+                return max - min;
+            });
+            
+            // Calcular promedios generales
+            const overallAvg = averages.reduce((a, b) => a + b, 0) / averages.length;
+            const avgRange = ranges.reduce((a, b) => a + b, 0) / ranges.length;
+            
+            // Calcular límites de control para gráfico X
+            // Usando constantes A2 para n=5 (0.577)
+            const a2 = 0.577;
+            const lscX = overallAvg + a2 * avgRange;
+            const clX = overallAvg;
+            const licX = overallAvg - a2 * avgRange;
+            
+            // Calcular límites de control para gráfico R
+            // Usando constantes D3 y D4 para n=5
+            const d3 = 0;
+            const d4 = 2.114;
+            const lscR = d4 * avgRange;
+            const clR = avgRange;
+            const licR = d3 * avgRange;
+            
+            // Actualizar los límites en la UI
+            document.getElementById('lscX').textContent = lscX.toFixed(2);
+            document.getElementById('clX').textContent = clX.toFixed(2);
+            document.getElementById('licX').textContent = licX.toFixed(2);
+            document.getElementById('lscR').textContent = lscR.toFixed(2);
+            
+            // Retornar datos para los gráficos
+            return {
+                averages,
+                ranges,
+                overallAvg,
+                avgRange,
+                lscX,
+                clX,
+                licX,
+                lscR,
+                clR,
+                licR
+            };
+        }
+
+        // Actualizar el conteo de muestras por día
+        function updateSampleCount() {
+            const sampleInputs = document.querySelectorAll('.measure-input[data-day="0"]');
+            document.getElementById('sampleCount').textContent = sampleInputs.length;
+        }
+
+        // Renderizar gráficos
+        function renderCharts() {
+            const stats = calculateStatistics();
+            const days = data.map((_, i) => `Día ${i + 1}`);
+            
+            // Destruir gráficos anteriores si existen
+            if (xChartInstance) {
+                xChartInstance.destroy();
+            }
+            
+            if (rChartInstance) {
+                rChartInstance.destroy();
+            }
+            
+            // Gráfico X (promedios)
+            const xCtx = document.getElementById('xChart').getContext('2d');
+            xChartInstance = new Chart(xCtx, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [
+                        {
+                            label: 'Promedio por día',
+                            data: stats.averages,
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Límite Superior de Control',
+                            data: Array(days.length).fill(stats.lscX),
+                            borderColor: '#e74c3c',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false
+                        },
+                        {
+                            label: 'Línea Central',
+                            data: Array(days.length).fill(stats.clX),
+                            borderColor: '#2ecc71',
+                            borderWidth: 2,
+                            fill: false
+                        },
+                        {
+                            label: 'Límite Inferior de Control',
+                            data: Array(days.length).fill(stats.licX),
+                            borderColor: '#e74c3c',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Gráfico X - Promedios por Día',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Diámetro (mm)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Días'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico R (rangos)
+            const rCtx = document.getElementById('rChart').getContext('2d');
+            rChartInstance = new Chart(rCtx, {
+                type: 'line',
+                data: {
+                    labels: days,
+                    datasets: [
+                        {
+                            label: 'Rango por día',
+                            data: stats.ranges,
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'rgba(155, 89, 182, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Límite Superior de Control',
+                            data: Array(days.length).fill(stats.lscR),
+                            borderColor: '#e74c3c',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false
+                        },
+                        {
+                            label: 'Línea Central',
+                            data: Array(days.length).fill(stats.clR),
+                            borderColor: '#2ecc71',
+                            borderWidth: 2,
+                            fill: false
+                        },
+                        {
+                            label: 'Límite Inferior de Control',
+                            data: Array(days.length).fill(stats.licR),
+                            borderColor: '#e74c3c',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Gráfico R - Rangos por Día',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Rango (mm)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Días'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Restablecer datos a los iniciales
+        function resetData() {
+            data = JSON.parse(JSON.stringify(initialData));
+            renderDataInputs();
+            calculateAndUpdate();
+        }
+    </script>
+</body>
+</html>
